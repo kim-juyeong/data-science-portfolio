@@ -1,0 +1,120 @@
+---
+title: "과제4_mpg데이터분석보고서"
+date: "2025-12-03"
+output: html_document
+---
+
+
+```{r setup, include=FALSE}
+#include=FALSE 는 문서에 포함시키지 않고 실행만
+knitr::opts_chunk$set(echo = TRUE)
+#knitr::opts_chunk$set에서 디폴트 옵션지정, echo = TRUE는 코드를 보여주라는 옵션
+library(ggplot2)
+library(dplyr)
+library(lawstat)
+```
+
+### 1. mpg 데이터의 확인
+
+```{r}
+mpg <- as.data.frame(ggplot2::mpg)
+str(mpg)
+summary(mpg)
+head(mpg)
+```
+
+
+### 2. class drv cty hwy 변수에 대한 탐색
+
+* 기술통계와 막대그래프를 이용한 분포 확인
+
+```{r}
+# class
+table(mpg$class)
+ggplot(data = mpg, aes(x = class)) + geom_bar()
+# drv
+table(mpg$drv)
+ggplot(data = mpg, aes(x = drv)) + geom_bar()
+# cty
+st1 <- mpg %>%
+  summarise(mean_cty = mean(cty), sd_cty = sd(cty),
+            var_cty = var(cty), min_cty = min(cty), max_cty = max(cty))
+st1
+ggplot(data = mpg, aes(x = cty)) + geom_bar()
+# hwy
+st2 <- mpg %>%
+  summarise(mean_hwy = mean(hwy), sd_hwy = sd(hwy),
+            var_hwy = var(hwy), min_hwy = min(hwy), max_hwy = max(hwy))
+st2
+ggplot(data = mpg, aes(x = hwy)) + geom_bar()
+```
+
+
+### 3. 변수 간 관계를 확인하기 위한 기술통계분석
+
+* drv별 class의 빈도 그래프
+
+```{r}
+table(mpg$class, mpg$drv)
+ggplot(data = mpg, aes(x = drv, fill = class)) +
+  geom_bar(position = "dodge")
+```
+
+* class별 cty 평균 표와 그래프
+
+```{r}
+# 평균 표 생성
+df1 <- mpg %>% 
+  group_by(class) %>%
+  summarise(mean_cty = mean(cty)) %>%
+  arrange(desc(mean_cty))
+df1
+
+# 평균 그래프
+ggplot(data = df1, aes(x = reorder(class, -mean_cty), 
+                      y = mean_cty)) + geom_col()
+```
+
+*drv별 cty 평균도표
+```{r}
+# 평균 표 생성
+df2 <- mpg %>%
+  group_by(drv) %>%
+  summarise(mean_cty = mean(cty)) %>%
+  arrange(desc(mean_cty))
+df2
+# 평균 그래프
+ggplot(data = df2, aes(x = reorder(drv, -mean_cty), 
+                      y = mean_cty)) + geom_col()
+```
+
+
+### 4. 다양한 통계적 검정의 적용 
+
+* drv별 cty 평균이 다른지 검정하기 위한 일원배치분산분석
+```{r}
+# 등분산 검정
+levene.test(mpg$cty, mpg$drv, location = "mean")
+# 등분산 검정의 결과를 확인한 후 var.equal = 옵션 설정정
+oneway.test(data = mpg, cty ~ drv, var.equal = T)
+```
+
+*cty와 hwy 차이에 대한 대응표본 t검정
+```{r}
+# Paired t-test
+t.test(mpg$cty, mpg$hwy, paired = T)
+```
+
+*cty의 값이 20이상, 15이상 20미만, 15미만인 그룹변수 cty_g와 drv가 서로 독립인지 카이제곱검정
+
+```{r}
+# 그룹변수 cty_g 만들기
+mpg_chi2 <- mpg %>%
+  mutate(cty_g = ifelse(cty >= 20, "A", ifelse(cty >= 15, "B", "C")))
+
+# 빈도표의 확인
+table(mpg_chi2$cty_g, mpg_chi2$drv)
+
+# chi squqre test of independence
+chisq.test(table(mpg_chi2$cty_g, mpg_chi2$drv))
+```
