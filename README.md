@@ -6,7 +6,7 @@ This repository contains my coursework, programming practice, and data analysis 
 
 ## Skills
 
-- **Languages:** Python, R, SQL, C
+- **Languages:** Python, R, SQL
 - **Libraries:** Pandas, NumPy, Matplotlib, Seaborn, Scikit-learn
 - **Tools:** Jupyter Notebook, Google Colab, RStudio, MySQL Workbench
 
