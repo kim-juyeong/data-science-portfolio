@@ -16,3 +16,6 @@ Apply statistical inference methods to a large educational dataset and interpret
 R, readxl, dplyr, ggplot2, lawstat
 
 The accompanying Excel file is the input dataset used by the R script.
+
+## Dataset
+The original dataset is excluded due to external sharing restrictions.
