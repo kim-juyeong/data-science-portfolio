@@ -19,7 +19,7 @@ Spotify audio features를 활용한 음악 장르 분류 프로젝트입니다.
 
 ## Files
 - Spotify_Genre_Classification.ipynb
-- Project_Report.pdf
+- Spotify_Term_Project.pdf
 
 ## Dataset
 Kaggle - Spotify Tracks Dataset
